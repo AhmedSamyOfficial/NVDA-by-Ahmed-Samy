@@ -10,6 +10,8 @@ from ctypes import (  # noqa: I001
 	POINTER,
 )
 import json
+import unicodedata
+from typing import Any
 from winBindings.gdi32 import RGBQUAD
 import NVDAHelper
 from NVDAHelper.localWin10 import (
@@ -82,6 +84,62 @@ def getConfigLanguage():
 	return initial
 
 
+#: Bidirectional character classes which mean a character belongs to right-to-left text.
+_RTL_BIDI_CLASSES = frozenset(("R", "AL"))
+#: Bidirectional character classes which mean a character belongs to left-to-right text.
+_LTR_BIDI_CLASSES = frozenset(("L",))
+
+
+def _isRightToLeftWord(word: dict[str, Any]) -> bool:
+	"""Decide whether a single recognized word reads right-to-left.
+
+	The decision is made from the word's own characters, so it works for any language,
+	including mixed lines. Punctuation, digits and combining marks carry no direction
+	and are ignored; when a word has no directional character at all it counts as
+	left-to-right, which leaves it where the engine put it.
+	"""
+	for char in word["text"]:
+		if unicodedata.bidirectional(char) in _RTL_BIDI_CLASSES:
+			return True
+	return False
+
+
+def _isRightToLeftLine(words: list[dict[str, Any]]) -> bool:
+	"""Decide whether a recognized line reads right-to-left.
+
+	A line is right-to-left when most of its words are right-to-left, counted by word
+	rather than by character so that a long left-to-right word such as a URL or a file
+	name does not flip the direction of the line around it.
+	"""
+	rtlWords = 0
+	ltrWords = 0
+	for word in words:
+		if _isRightToLeftWord(word):
+			rtlWords += 1
+		elif any(unicodedata.bidirectional(char) in _LTR_BIDI_CLASSES for char in word["text"]):
+			ltrWords += 1
+	return rtlWords > ltrWords
+
+
+def _reorderLinesForReading(lines: list[list[dict[str, Any]]]) -> list[list[dict[str, Any]]]:
+	"""Put the words of every line into reading order.
+
+	The UWP OCR engine reports the words of a line in visual order, left to right,
+	whatever the direction of the text. For right-to-left text that is the reverse of
+	reading order, so a screen reader would read Arabic lines backwards. Words of a
+	right-to-left line are therefore sorted by their horizontal position, descending,
+	which restores the order a reader would follow. Lines and the words of
+	left-to-right lines are left exactly as the engine reported them, and the sort is
+	stable, so words that share a position keep the engine's order.
+	"""
+	reordered: list[list[dict[str, Any]]] = []
+	for line in lines:
+		if len(line) > 1 and _isRightToLeftLine(line):
+			line = sorted(line, key=lambda word: word["x"], reverse=True)
+		reordered.append(line)
+	return reordered
+
+
 class UwpOcr(ContentRecognizer):
 	@classmethod
 	def _get_allowAutoRefresh(cls) -> bool:
@@ -120,7 +178,7 @@ class UwpOcr(ContentRecognizer):
 			# If self._onResult is None, recognition was cancelled.
 			if self._onResult:
 				if result:
-					data = json.loads(result)
+					data = _reorderLinesForReading(json.loads(result))
 					self._onResult(LinesWordsResult(data, imgInfo))
 				else:
 					self._onResult(RuntimeError("UWP OCR failed"))
