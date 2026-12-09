@@ -24,4 +24,4 @@ def formatDate(date: datetime) -> str:
 		winKernel.DATE_SHORTDATE,
 		date,
 		None,
-  )
+	)
