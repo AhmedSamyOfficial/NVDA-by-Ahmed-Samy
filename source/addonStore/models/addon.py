@@ -21,6 +21,7 @@ import addonAPIVersion
 from NVDAState import WritePaths
 
 from .channel import Channel
+from .dateFormat import formatDate
 from .scanResults import VirusTotalScanResults
 from .status import SupportsAddonState
 from .version import (
@@ -194,7 +195,7 @@ class _AddonStoreModel(_AddonGUIModel):
 		if self.submissionTime is None:
 			return None
 		# Convert `self.submissionTime` to seconds.
-		return datetime.strftime(datetime.fromtimestamp(self.submissionTime // 1000), "%x")  # noqa: DTZ006
+		return formatDate(datetime.fromtimestamp(self.submissionTime // 1000))  # noqa: DTZ006
 
 
 class _AddonManifestModel(_AddonGUIModel):
