@@ -28,6 +28,7 @@ from addonStore.models.addon import (
 	_AddonStoreModel,
 	_AddonManifestModel,
 )
+from addonStore.models.dateFormat import formatDate
 from addonStore.models.status import (
 	_installedAddonStatuses,
 	_updatableStatuses,
@@ -383,7 +384,7 @@ class AddonListVM:
 			if listItemVM.model.installDate is None:
 				return ""
 			else:
-				return listItemVM.model.installDate.strftime("%x")
+				return formatDate(listItemVM.model.installDate)
 		if field is AddonListField.minimumNVDAVersion:
 			return formatVersionForGUI(*listItemVM.model.minimumNVDAVersion)
 		if field is AddonListField.lastTestedVersion:
