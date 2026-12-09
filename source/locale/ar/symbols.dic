@@ -25,7 +25,7 @@ symbols:
 ; phrase ending	فاصلة منقوطة	most	always
 : phrase ending	نقطتان رأسيَّتان	most	always
 decimal point		none	always
-in-word '	apostrophe	all	norep
+in-word '	علامة اقتباس	all	norep
 negative number	ناقص	none	norep
 
 # Whitespace
@@ -52,7 +52,7 @@ $	دولار	all	norep
 %	بالمائة	some
 ‰	لكل ميل	some
 &	و	some
-'	apostrophe	all
+'	علامة اقتباس	all
 (	فَتْحُ قَوْسٍ هلالي	most	always
 )	إغلاقُ قَوْسٍ هلالي	most	always
 *	نجمة	some
@@ -66,7 +66,7 @@ $	دولار	all	norep
 ؛	فاصلة منقوطة	most
 ?	استفهام	all
 ؟	استفهام	all
-@	at	some
+@	آت	some
 [	فَتْحُ قَوْسٍ مُرَبّعْ	most
 ]	إغلاقُ قَوْسٍ مُرَبّعْ	most
 \	شَرطةٌ مائلة للخلف	most
@@ -76,9 +76,9 @@ _	خط سُفْلِي	most
 {	فَتْحُ قَوْسٍ مُزَخرَف	most
 }	إغلاقُ قَوْسٍ مُزَخرَف	most
 |	شريط	most
-~	tilda	most
+~	تِلدة	most
 ¡	علامة تعجُّب مقلوبة	some
-¿	علامة استفهام مقلوبة mark	some
+¿	علامة استفهام مقلوبة	some
 ·	نقطة في الوسط	most
 ‚	علامة اقتباس منخفضة منفردة	most
 „	علامة اقتباس منخفضة مزدوجة	most
@@ -87,19 +87,18 @@ _	خط سُفْلِي	most
 •	نقطة تعداد	some
 …	نقطة نقطة نقطة	all	always
 ...	نقطة نقطة نقطة	all	always
-	bullet	some
+	نقطة تعداد	some
 “	فتح تنصيص	most
 ”	إغلاق تنصيص	most
-‘	left tick	most
-’	right tick	most
+‘	علامة اقتباس مفردة يسرى	most
+’	علامة اقتباس مفردة يمنى	most
 –	شَرطة قصيرة	most
 —	شَرطة طويلة	most
 ­	شرطة خفيفة	most
 ⁃	شرطة مُنَقَّطة	none
 ●	دائرة	most
 ○	دائرة بيضاء	most
-¨	diaeresis	most
-⁺	superscript plus	some
+¨	نقطتان أفقيتان	most
 ‎	علامة يسار إلى يمن	char
 ‏	علامة يمين إلى يسار	char
 ¶	علامة الفقرة	most
@@ -159,15 +158,18 @@ _	خط سُفْلِي	most
 ≃	يساوي تقاربيا	none
 ≄	لا يساوي بشكل متقارب	none
 ≅	يساوي تقريبا	none
-≆	تقريبا ولكن لا يساويه في الحقيقة equal to	none
+≆	تقريبا ولكن لا يساويه في الحقيقة	none
 ≠	لا يساوي	none
 <	أصغر من	most
 >	أكبر من	most
 
 
 
-# arabic symbols
-،	فاصلة	all	always
-؟	استفهام	all
+# Arabic specific symbols
 ـ	شَرطةٌ منخفضة	char
 
+# Arabic numeric separators and markers
+٪	بالمائة	none	never
+٫	فاصلة	none	never
+٬	فاصلة آلاف	char	never
+٭	نجمة	some	norep
