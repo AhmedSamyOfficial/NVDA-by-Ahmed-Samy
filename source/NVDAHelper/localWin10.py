@@ -5,7 +5,7 @@
 
 """Functions exported by nvdaHelperLocalWin10.dll, and supporting definitions."""
 
-from ctypes import CFUNCTYPE, POINTER, c_bool, c_int, c_uint, c_void_p, c_wchar_p, windll  # noqa: I001
+from ctypes import CFUNCTYPE, POINTER, c_bool, c_double, c_int, c_uint, c_void_p, c_wchar_p, windll  # noqa: I001
 from comtypes import BSTR
 
 import NVDAState
@@ -68,6 +68,28 @@ uwpOcr_recognize.argtypes = (
 	c_uint,  # height
 )
 uwpOcr_recognize.restype = None
+
+uwpOcr_PdfCallback = CFUNCTYPE(None, c_uint, c_uint, c_wchar_p)
+"""Function called when recognition of a PDF page is complete.
+It receives the page count of the document, the index of the page, and the recognized lines as JSON,
+or C{None} if the page could not be recognized.
+"""
+
+uwpOcr_recognizePdfPage = dll.uwpOcr_recognizePdfPage
+"""
+Render a page of a PDF file and recognize its text.
+
+.. seealso::
+	``nvdaHelper/localWin10/uwpOcr.h``
+"""
+uwpOcr_recognizePdfPage.argtypes = (
+	c_wchar_p,  # language
+	c_wchar_p,  # path
+	c_uint,  # page index
+	c_double,  # render scale
+	uwpOcr_PdfCallback,  # callback
+)
+uwpOcr_recognizePdfPage.restype = None
 
 _wgcCapture_isSupported = dll.wgcCapture_isSupported
 """
