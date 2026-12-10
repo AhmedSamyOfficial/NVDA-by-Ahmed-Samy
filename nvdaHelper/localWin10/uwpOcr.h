@@ -18,6 +18,10 @@ http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
 typedef void (*uwpOcr_Callback)(const wchar_t* result);
 
+// Called with the page count of the document, the index of the page that was recognized,
+// and the recognized lines as JSON, or nullptr if the page could not be recognized.
+typedef void (*uwpOcr_PdfCallback)(unsigned int pageCount, unsigned int pageIndex, const wchar_t* result);
+
 class UwpOcr {
 private:
 	winrt::Windows::Media::Ocr::OcrEngine engine{ nullptr };
@@ -35,4 +39,7 @@ extern "C" {
 	// Returns a BSTR of language codes terminated by semi-colons;
 	// e.g. "de-de;en-us;".
 	export BSTR __stdcall uwpOcr_getLanguages();
+	// Renders the given page of the PDF file at path at renderScale times its own size, and
+	// recognizes its text. The result is reported through callback.
+	export void __stdcall uwpOcr_recognizePdfPage(const wchar_t* language, const wchar_t* path, unsigned int pageIndex, double renderScale, uwpOcr_PdfCallback callback);
 }
