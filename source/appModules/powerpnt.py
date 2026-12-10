@@ -1256,6 +1256,44 @@ class TextFrameTextInfo(textInfos.offsets.OffsetsTextInfo):
 		self._getPptTextRange(start, end, clamp=True).select()
 
 
+#: The value of PowerPoint's PpDirection enumeration for text that runs left to right.
+ppDirectionLeftToRight = 1
+#: The value of PowerPoint's PpDirection enumeration for text that runs right to left.
+ppDirectionRightToLeft = 2
+
+
+def _isRightToLeftTable(table: "Table") -> bool:
+	"""Whether the text of a table runs right to left, i.e. its first column is displayed on the right.
+	The direction is read from the text of the first cell of each column,
+	as PowerPoint does not report the direction of a table as a whole.
+	"""
+	try:
+		for column in table.ppTable.columns:
+			for cell in column.cells:
+				direction = cell.shape.textFrame.textRange.paragraphFormat.textDirection
+				if direction == ppDirectionRightToLeft:
+					return True
+				if direction == ppDirectionLeftToRight:
+					return False
+				# A cell with no text of its own does not report a direction; try the next column.
+				break
+	except comtypes.COMError:
+		log.debugWarning("Unable to read the direction of a PowerPoint table", exc_info=True)
+	return False
+
+
+def _getPresentationalColumnNumber(columnNumber: int, columnCount: int, rightToLeft: bool) -> int:
+	"""The number of a column as it should be spoken and brailled for a cell.
+
+	PowerPoint keeps the columns of a table in display order from left to right,
+	so in a table whose text runs right to left the first column is read last.
+	Only what is presented changes; the logical column number is what navigation uses.
+	"""
+	if rightToLeft:
+		return columnCount - columnNumber + 1
+	return columnNumber
+
+
 class Table(Shape):
 	"""Represents the table shape in Powerpoint. Provides row and column counts."""
 
@@ -1300,6 +1338,34 @@ class TableCell(PpObject):
 			ppObject=ppObject,
 		)
 
+	def _get_rowCount(self):
+		try:
+			return self.table.rowCount
+		except comtypes.COMError:
+			raise NotImplementedError
+
+	def _get_columnCount(self):
+		try:
+			return self.table.columnCount
+		except comtypes.COMError:
+			raise NotImplementedError
+
+	def _get_tableID(self):
+		# A table is only unique within the window showing it.
+		try:
+			return (self.table.windowHandle, self.table.ppObject.ID)
+		except comtypes.COMError:
+			raise NotImplementedError
+
+	def _get_presentationalColumnNumber(self):
+		if not isinstance(self.columnNumber, int) or not isinstance(self.columnCount, int):
+			raise NotImplementedError
+		return _getPresentationalColumnNumber(
+			self.columnNumber,
+			self.columnCount,
+			_isRightToLeftTable(self.table),
+		)
+
 
 class TextFrame(EditableTextWithoutAutoSelectDetection, PpObject):
 	"""Represents a Text frame in Powerpoint. Provides a suitable TextInfo."""
@@ -1338,10 +1404,51 @@ class TextFrame(EditableTextWithoutAutoSelectDetection, PpObject):
 
 
 class TableCellTextFrame(TextFrame):
-	"""Represents a text frame inside a table cell in Powerpoint. Specifially supports the caret jumping into another cell with tab or arrows."""
+	"""Represents a text frame inside a table cell in Powerpoint. Specifially supports the caret jumping into another cell with tab or arrows, and reports the position of its cell within the table."""
 
 	def _isEqual(self, other):
 		return self.parent == other.parent
+
+	def _getCell(self) -> TableCell | None:
+		"""The table cell this text frame is in, or C{None} if it is not in a table."""
+		cell = self.parent
+		return cell if isinstance(cell, TableCell) else None
+
+	def _get_rowNumber(self):
+		cell = self._getCell()
+		if not cell:
+			raise NotImplementedError
+		return cell.rowNumber
+
+	def _get_columnNumber(self):
+		cell = self._getCell()
+		if not cell:
+			raise NotImplementedError
+		return cell.columnNumber
+
+	def _get_rowCount(self):
+		cell = self._getCell()
+		if not cell:
+			raise NotImplementedError
+		return cell.rowCount
+
+	def _get_columnCount(self):
+		cell = self._getCell()
+		if not cell:
+			raise NotImplementedError
+		return cell.columnCount
+
+	def _get_tableID(self):
+		cell = self._getCell()
+		if not cell:
+			raise NotImplementedError
+		return cell.tableID
+
+	def _get_presentationalColumnNumber(self):
+		cell = self._getCell()
+		if not cell:
+			raise NotImplementedError
+		return cell.presentationalColumnNumber
 
 	__gestures = {  # noqa: RUF012
 		"kb:tab": "selectionChange",
