@@ -17,6 +17,7 @@ Please responsibly disclose security issues following NVDA's [security policy](h
 * Add-on Store dates are now shown in the user's Windows regional format, rather than the locale of NVDA's own process. Arabic users no longer see Hijri dates where a Gregorian date is expected.
 * Text recognised by OCR from right-to-left scripts is now read in the order a reader would follow, rather than backwards.
 * Text in PDF files can be recognised with Windows OCR from the Tools menu. Every page is read in order, and right-to-left text is read in the correct order.
+* Table cells in PowerPoint now report their row and column position, in the direction the table is read.
 
 ### Changes for developers
 
