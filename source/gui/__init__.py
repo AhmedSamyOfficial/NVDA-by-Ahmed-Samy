@@ -505,6 +505,11 @@ class MainFrame(wx.Frame):
 		_storeVM.refresh()
 		self.popupSettingsDialog(AddonStoreDialog, _storeVM)
 
+	def onOcrPdfFileCommand(self, evt: wx.MenuEvent):
+		from contentRecog import pdfOcr
+
+		pdfOcr.recognizePdfFileInteractively()
+
 	@blockAction.when(
 		blockAction.Context.SECURE_MODE,
 		blockAction.Context.MODAL_DIALOG_OPEN,
@@ -706,6 +711,11 @@ class SysTrayIcon(wx.adv.TaskBarIcon):
 			# Translators: The label of a menu item to open the Add-on store
 			item = menu_tools.Append(wx.ID_ANY, _("&Add-on store..."))
 			self.Bind(wx.EVT_MENU, frame.onAddonStoreCommand, item)
+
+		if not globalVars.appArgs.secure and not config.isAppX:
+			# Translators: The label of a menu item to recognize the text in a PDF file.
+			item = menu_tools.Append(wx.ID_ANY, _("OCR &PDF file..."))
+			self.Bind(wx.EVT_MENU, frame.onOcrPdfFileCommand, item)
 
 		if not globalVars.appArgs.secure and not config.isAppX:
 			# Translators: The label for the menu item to open NVDA Python Console.
