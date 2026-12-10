@@ -74,7 +74,8 @@ class TestRecognizeDocument(unittest.TestCase):
 		reported = []
 		with self._patchPages({0: (2, None), 1: (2, None)}):
 			pdfOcr.recognizeDocument(
-				"document.pdf", onProgress=lambda page, total: reported.append((page, total))
+				"document.pdf",
+				onProgress=lambda page, total: reported.append((page, total)),
 			)
 		self.assertEqual(reported, [(1, 2), (2, 2)])
 
